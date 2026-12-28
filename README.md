@@ -39,7 +39,14 @@ The hosted app updates automatically when a new version is released here. There 
 
 A scan takes roughly one request per published item, paced at no more than 25 per second. A 10,000-item project takes about 7 minutes. The result is saved in the browser until the next scan, unless the project is too large for browser storage.
 
+
+
+https://github.com/user-attachments/assets/d8579058-b07a-4e1d-b8f3-2a2a0c93c780
+
+https://github.com/user-attachments/assets/9359fab2-5325-47a6-9187-81bb8f0f50fd
+
 ## Limits
+
 
 - **Published content only.** An item used only in a draft appears unused.
 - **Secure access isn't supported.** It needs an API key, which must stay on a server.
