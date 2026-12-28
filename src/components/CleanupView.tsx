@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+  describeUses,
   downloadCsv,
   findRepeatedNames,
   formatAge,
@@ -8,7 +9,7 @@ import {
   plural,
   unusedRows,
 } from "../lib/format.ts";
-import { getUnusedItems, latestChange, type ProjectIndex } from "../lib/impact.ts";
+import { getUnusedItems, getUsedNames, latestChange, type ProjectIndex } from "../lib/impact.ts";
 import { getEditUrl } from "../lib/links.ts";
 import type { Item, Snapshot } from "../lib/types.ts";
 import { Dropdown } from "./Dropdown.tsx";
@@ -27,6 +28,7 @@ export const CleanupView = ({ snapshot, index }: Props) => {
   const [minimumAge, setMinimumAge] = useState("0");
 
   const unused = useMemo(() => getUnusedItems(index), [index]);
+  const usedNames = useMemo(() => getUsedNames(index), [index]);
   const repeatedNames = useMemo(() => findRepeatedNames(index.itemsByCodename.values()), [index]);
   const pageCount = unused.filter((item) => item.hasUrl).length;
   const newestAllowed = new Date();
@@ -52,8 +54,9 @@ export const CleanupView = ({ snapshot, index }: Props) => {
         <div>
           <h2>{plural(shown.length, "item")} to review</h2>
           <p className="ie-hint">
-            No published item uses these, longest untouched first. Check each one before you retire
-            it: a website or app may still request it directly, and drafts aren't included.
+            No published item uses these, longest untouched first. Some of them use other items,
+            which is noted under their name. Check each one before you retire it: a draft may use
+            it, or a website or app may request it directly.
           </p>
         </div>
       </div>
@@ -104,6 +107,7 @@ export const CleanupView = ({ snapshot, index }: Props) => {
                   </th>
                 </tr>
                 {items.map((item) => {
+                  const uses = usedNames.get(item.codename);
                   const editUrl = getEditUrl(snapshot, item, null);
                   return (
                     <tr key={item.codename}>
@@ -119,6 +123,9 @@ export const CleanupView = ({ snapshot, index }: Props) => {
                           <span className="ie-hint ie-codename">{item.codename}</span>
                         ) : null}
                         {item.hasUrl ? <span className="ie-badge">Has its own URL</span> : null}
+                        {uses ? (
+                          <span className="ie-hint ie-uses">{describeUses(uses)}</span>
+                        ) : null}
                       </td>
                       <td>{humanize(item.collection)}</td>
                       <td>{item.variants.map((variant) => variant.language).join(", ")}</td>

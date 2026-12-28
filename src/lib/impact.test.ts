@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { sampleSnapshot } from "../data/sample.ts";
-import { formatAge, getItemNameFromTitle, isOldScan, toCsv } from "./format.ts";
+import { describeUses, formatAge, getItemNameFromTitle, isOldScan, toCsv } from "./format.ts";
 import {
   buildIndex,
   buildTree,
   countDirectUsers,
   getImpact,
   getUnusedItems,
+  getUsedNames,
   type ImpactBranch,
 } from "./impact.ts";
 import type { Snapshot } from "./types.ts";
@@ -153,5 +154,22 @@ describe("format", () => {
     const now = new Date("2026-12-28T00:00:00Z");
     expect(formatAge("2026-12-27T00:00:00Z", now)).toBe("1 day ago");
     expect(formatAge("2023-12-01T00:00:00Z", now)).toBe("3 years ago");
+  });
+});
+
+describe("items that use others but are unused themselves", () => {
+  it("lists them as unused and names what they use", () => {
+    const index = buildIndex(snapshot("abc", "ab ac"));
+    expect(getUnusedItems(index).map((item) => item.codename)).toEqual(["a"]);
+    expect(getUsedNames(index).get("a")).toHaveLength(2);
+    expect(getUsedNames(index).has("b")).toBe(false);
+  });
+
+  it("shortens long lists", () => {
+    expect(describeUses(["A"])).toBe("Uses A. No published item uses this one.");
+    expect(describeUses(["A", "B", "C"])).toBe("Uses A, B and C. No published item uses this one.");
+    expect(describeUses(["A", "B", "C", "D"])).toBe(
+      "Uses A, B and 2 more. No published item uses this one.",
+    );
   });
 });

@@ -49,6 +49,24 @@ export const buildIndex = (snapshot: Snapshot): ProjectIndex => {
 export const countDirectUsers = (index: ProjectIndex, codename: string): number =>
   new Set((index.usagesByTarget.get(codename) ?? []).map((r) => r.from)).size;
 
+/** Names of the items that each item uses: the opposite direction of `usagesByTarget`. */
+export const getUsedNames = (index: ProjectIndex): ReadonlyMap<string, ReadonlyArray<string>> => {
+  const targetsBySource = new Map<string, Set<string>>();
+  for (const [target, usages] of index.usagesByTarget) {
+    for (const { from } of usages) {
+      targetsBySource.set(from, (targetsBySource.get(from) ?? new Set()).add(target));
+    }
+  }
+  return new Map(
+    [...targetsBySource].map(([source, targets]) => [
+      source,
+      [...targets]
+        .map((target) => index.itemsByCodename.get(target)?.name ?? target)
+        .sort((a, b) => a.localeCompare(b)),
+    ]),
+  );
+};
+
 /** Walks references backwards, level by level. Each item appears once, so loops always end. */
 export const getImpact = (
   index: ProjectIndex,

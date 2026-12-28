@@ -470,6 +470,10 @@ ul {
   margin-left: 10px;
   font-weight: 400;
 }
+.ie-uses {
+  display: block;
+  font-weight: 400;
+}
 .ie-badge {
   margin-left: 10px;
   padding: 2px 8px;

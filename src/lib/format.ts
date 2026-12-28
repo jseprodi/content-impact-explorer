@@ -23,6 +23,16 @@ export const formatDate = (iso: string): string =>
 export const getItemNameFromTitle = (pageTitle: string): string | null =>
   pageTitle.match(/^(.+) \| Kontent\.ai$/)?.[1] ?? null;
 
+/** Explains why an item that links to others can still be unused. */
+export const describeUses = (names: ReadonlyArray<string>): string => {
+  const shown = names.length > 3 ? names.slice(0, 2) : names;
+  const rest = names.length - shown.length;
+  const parts = rest > 0 ? [...shown, `${rest} more`] : shown;
+  const list =
+    parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts.join("");
+  return `Uses ${list}. No published item uses this one.`;
+};
+
 /** Content has probably changed since a scan that is at least a day old. */
 export const isOldScan = (scannedAt: string, now: Date = new Date()): boolean =>
   now.getTime() - new Date(scannedAt).getTime() >= 86_400_000;
