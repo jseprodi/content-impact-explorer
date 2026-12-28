@@ -112,6 +112,26 @@ ul {
   margin: 12px 24px 0;
   padding: 10px 16px;
 }
+.ie-old-scan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.ie-text-button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--purple);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ie-text-button:disabled {
+  color: var(--ie-muted);
+  cursor: default;
+}
 .ie-back {
   align-self: flex-start;
   margin: 10px 24px 0;
@@ -357,6 +377,61 @@ ul {
   position: absolute;
 }
 
+.ie-list {
+  padding: 16px 24px 8px;
+  border-top: 1px solid var(--ie-line);
+}
+.ie-list h3 {
+  font-size: 15px;
+}
+.ie-list > ul {
+  margin-top: 10px;
+}
+.ie-list ul ul {
+  margin-left: 8px;
+  padding-left: 14px;
+  border-left: 2px solid var(--ie-line);
+}
+/* Deeper levels stop indenting, so names keep enough room. */
+.ie-list ul ul ul ul ul {
+  margin-left: 0;
+}
+.ie-list-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ie-list-row.dimmed {
+  opacity: 0.55;
+}
+.ie-list-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.ie-list-main:hover {
+  background: var(--ie-soft);
+}
+.ie-list-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ie-list-link {
+  padding: 9px 0;
+  font-size: 13px;
+}
+.ie-list-export {
+  padding: 8px 24px 20px;
+}
+
 .ie-cleanup {
   flex: 1;
   min-height: 0;
@@ -464,22 +539,18 @@ ul {
   }
   .ie-dropdown {
     flex: 1 1 150px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
   }
   .ie-dropdown-control {
-    width: 100%;
+    flex: 1;
+    width: auto;
   }
-  /* The map comes first; filters and scan controls follow it. */
-  .ie-map {
-    flex: none;
-    height: max(300px, 60vh);
-    border-bottom: 1px solid var(--ie-line);
-  }
-  .ie-toolbar {
-    order: 1;
-    padding-top: 16px;
+  /* "All languages" and "All collections" explain themselves; screen readers still get the label. */
+  .ie-impact .ie-dropdown-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .ie-header {
     display: contents;

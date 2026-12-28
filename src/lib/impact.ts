@@ -103,6 +103,42 @@ export const getImpact = (
   };
 };
 
+export type ImpactBranch = {
+  readonly node: ImpactNode;
+  /** False for an item kept only because it leads to one in the chosen collection. */
+  readonly isMatch: boolean;
+  /** How many other items one level closer this item also uses. */
+  readonly otherRoutes: number;
+  readonly children: ReadonlyArray<ImpactBranch>;
+};
+
+/** The affected items as a tree. Each appears once, under the first item it is reached through. */
+export const buildTree = (
+  impact: Impact,
+  collection: string | null = null,
+): ReadonlyArray<ImpactBranch> => {
+  const childrenByParent = new Map<string, ImpactNode[]>();
+  for (const node of impact.nodes) {
+    const parent = node.via[0]?.to;
+    if (parent !== undefined) {
+      const siblings = childrenByParent.get(parent);
+      if (siblings) {
+        siblings.push(node);
+      } else {
+        childrenByParent.set(parent, [node]);
+      }
+    }
+  }
+  const getBranches = (parent: string): ReadonlyArray<ImpactBranch> =>
+    (childrenByParent.get(parent) ?? []).flatMap((node) => {
+      const children = getBranches(node.item.codename);
+      const isMatch = collection === null || node.item.collection === collection;
+      const otherRoutes = new Set(node.via.map((reference) => reference.to)).size - 1;
+      return isMatch || children.length > 0 ? [{ node, isMatch, otherRoutes, children }] : [];
+    });
+  return getBranches(impact.root.codename);
+};
+
 /** ISO dates in the same format sort correctly as text. */
 export const latestChange = (item: Item): string =>
   item.variants

@@ -19,6 +19,10 @@ export const formatDate = (iso: string): string =>
         timeZone: "UTC",
       });
 
+/** Content has probably changed since a scan that is at least a day old. */
+export const isOldScan = (scannedAt: string, now: Date = new Date()): boolean =>
+  now.getTime() - new Date(scannedAt).getTime() >= 86_400_000;
+
 export const formatAge = (iso: string, now: Date = new Date()): string => {
   const days = Math.floor((now.getTime() - new Date(iso).getTime()) / 86_400_000);
   if (days < 1) {
@@ -32,7 +36,6 @@ export const formatAge = (iso: string, now: Date = new Date()): string => {
     : `${plural(Math.floor(days / 365.25), "year")} ago`;
 };
 
-/** Field names that lead to an item, for example "Disclaimer, Related pages". */
 /** Names that several items share, so the codename has to tell them apart. */
 export const findRepeatedNames = (items: Iterable<Item>): ReadonlySet<string> => {
   const seen = new Set<string>();
@@ -43,6 +46,7 @@ export const findRepeatedNames = (items: Iterable<Item>): ReadonlySet<string> =>
   return repeated;
 };
 
+/** Field names that lead to an item, for example "Disclaimer, Related pages". */
 export const describeFields = (node: ImpactNode): string => {
   const fields = [...new Set(node.via.flatMap((r) => (r.field === null ? [] : [r.field])))];
   return fields.length > 0 ? fields.join(", ") : "Field not reported";

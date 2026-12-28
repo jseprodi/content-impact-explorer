@@ -5,7 +5,7 @@ import { StartScreen } from "./components/StartScreen.tsx";
 import { type Host, useHost } from "./contexts/HostContext.ts";
 import { sampleSnapshot } from "./data/sample.ts";
 import { loadSnapshot, saveSnapshot } from "./lib/cache.ts";
-import { plural } from "./lib/format.ts";
+import { formatAge, isOldScan, plural } from "./lib/format.ts";
 import { buildIndex, countDirectUsers, type ProjectIndex } from "./lib/impact.ts";
 import { type ScanProgress, scanEnvironment } from "./lib/scan.ts";
 import type { Snapshot } from "./lib/types.ts";
@@ -132,7 +132,7 @@ const App = () => {
               aria-selected={view === name}
               onClick={() => setView(name)}
             >
-              {name === "impact" ? "Impact map" : "Cleanup"}
+              {name === "impact" ? "Impact" : "Cleanup"}
             </button>
           ))}
         </div>
@@ -169,6 +169,21 @@ const App = () => {
         <p className="section info red ie-notice" role="alert">
           {error} You're still seeing the previous scan.
         </p>
+      )}
+      {error === null && scannedId !== null && isOldScan(snapshot.scannedAt) && (
+        <div className="section info blue ie-notice ie-old-scan">
+          <span>
+            This scan was made {formatAge(snapshot.scannedAt)}, so recent changes may be missing.
+          </span>
+          <button
+            type="button"
+            className="ie-text-button"
+            disabled={progress !== null}
+            onClick={() => void scan(scannedId)}
+          >
+            {progress ? "Scanning…" : "Scan now"}
+          </button>
+        </div>
       )}
       {hostItemId && !hostItem && snapshot.source === "live" && (
         <p className="section info blue ie-notice">

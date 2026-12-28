@@ -3,7 +3,9 @@ import { downloadCsv, formatDate, humanize, impactRows, plural } from "../lib/fo
 import { getImpact, latestChange, type ProjectIndex } from "../lib/impact.ts";
 import { getEditUrl } from "../lib/links.ts";
 import type { Snapshot } from "../lib/types.ts";
+import { useIsNarrow } from "../lib/useIsNarrow.ts";
 import { Dropdown } from "./Dropdown.tsx";
+import { ImpactList } from "./ImpactList.tsx";
 import { ImpactMap } from "./ImpactMap.tsx";
 import { ItemPicker } from "./ItemPicker.tsx";
 
@@ -15,6 +17,7 @@ type Props = {
 };
 
 export const ImpactView = ({ snapshot, index, selected, onSelect }: Props) => {
+  const isNarrow = useIsNarrow();
   const [language, setLanguage] = useState("");
   const [collection, setCollection] = useState("");
 
@@ -28,6 +31,22 @@ export const ImpactView = ({ snapshot, index, selected, onSelect }: Props) => {
     (node) => !activeCollection || node.item.collection === activeCollection,
   );
   const editUrl = impact && getEditUrl(snapshot, impact.root, language || null);
+
+  const viewProps = {
+    snapshot,
+    language: language || null,
+    collection: activeCollection || null,
+    onSelect,
+  };
+  const exportButton = impact !== null && impact.totalCount > 0 && (
+    <button
+      type="button"
+      className="button secondary no-caps"
+      onClick={() => downloadCsv(`impact-${impact.root.codename}.csv`, impactRows(exported))}
+    >
+      Export {plural(exported.length, "item")}
+    </button>
+  );
 
   return (
     <div className="ie-impact">
@@ -89,26 +108,15 @@ export const ImpactView = ({ snapshot, index, selected, onSelect }: Props) => {
                 ]}
               />
             )}
-            {impact.totalCount > 0 && (
-              <button
-                type="button"
-                className="button secondary no-caps"
-                onClick={() =>
-                  downloadCsv(`impact-${impact.root.codename}.csv`, impactRows(exported))
-                }
-              >
-                Export {plural(exported.length, "item")}
-              </button>
-            )}
+            {!isNarrow && exportButton}
           </div>
-          <ImpactMap
-            key={impact.root.codename}
-            snapshot={snapshot}
-            impact={impact}
-            language={language || null}
-            collection={activeCollection || null}
-            onSelect={onSelect}
-          />
+          {!isNarrow && <ImpactMap key={impact.root.codename} {...viewProps} impact={impact} />}
+          {isNarrow && impact.totalCount > 0 && (
+            <>
+              <ImpactList key={impact.root.codename} {...viewProps} impact={impact} />
+              <div className="ie-list-export">{exportButton}</div>
+            </>
+          )}
         </section>
       ) : (
         <section className="ie-main ie-empty">

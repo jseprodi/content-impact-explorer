@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { sampleSnapshot } from "../data/sample.ts";
-import { formatAge, toCsv } from "./format.ts";
-import { buildIndex, countDirectUsers, getImpact, getUnusedItems } from "./impact.ts";
+import { formatAge, isOldScan, toCsv } from "./format.ts";
+import {
+  buildIndex,
+  buildTree,
+  countDirectUsers,
+  getImpact,
+  getUnusedItems,
+  type ImpactBranch,
+} from "./impact.ts";
 import type { Snapshot } from "./types.ts";
 
 const snapshot = (codenames: string, links: string): Snapshot => ({
@@ -50,6 +57,46 @@ describe("getImpact", () => {
 
   it("returns null for an unknown item", () => {
     expect(getImpact(buildIndex(snapshot("a", "")), "z")).toBeNull();
+  });
+});
+
+describe("buildTree", () => {
+  const draw = (branches: ReadonlyArray<ImpactBranch>): string =>
+    branches
+      .map(
+        ({ node, isMatch, otherRoutes, children }) =>
+          `${node.item.codename}${isMatch ? "" : "?"}${"+".repeat(otherRoutes)}(${draw(children)})`,
+      )
+      .join(" ");
+  const treeOf = (links: string, collection?: string) => {
+    const impact = getImpact(buildIndex(snapshot("bacde", links)), "b");
+    return impact && draw(buildTree(impact, collection));
+  };
+
+  it("nests each item once and counts its other routes", () => {
+    expect(treeOf("cb db ec ed")).toBe("c(e+()) d()");
+  });
+
+  it("keeps items outside the collection only when they lead to a match", () => {
+    expect(treeOf("cb db ac", "x")).toBe("c?(a())");
+  });
+
+  it("includes every affected item in the sample data", () => {
+    const index = buildIndex(sampleSnapshot);
+    const count = (branches: ReadonlyArray<ImpactBranch>): number =>
+      branches.reduce((total, { children }) => total + 1 + count(children), 0);
+    for (const codename of index.itemsByCodename.keys()) {
+      const impact = getImpact(index, codename);
+      expect(impact && count(buildTree(impact))).toBe(impact?.totalCount);
+    }
+  });
+});
+
+describe("isOldScan", () => {
+  it("turns true after one day", () => {
+    const scannedAt = "2026-01-01T12:00:00Z";
+    expect(isOldScan(scannedAt, new Date("2026-01-02T11:59:00Z"))).toBe(false);
+    expect(isOldScan(scannedAt, new Date("2026-01-02T12:00:00Z"))).toBe(true);
   });
 });
 
