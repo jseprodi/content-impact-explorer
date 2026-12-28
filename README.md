@@ -36,7 +36,7 @@ No parameters are needed. The app gets the environment ID from Kontent.ai.
 
 ## Updates
 
-Netlify builds and publishes every push to `main` at https://content-impact-explorer.netlify.app. Use a branch for changes that aren't ready to go live.
+Netlify tests, builds and publishes every push to `main` at https://content-impact-explorer.netlify.app. A failed test stops the update. Use a branch for changes that aren't ready to go live.
 
 ## Demo script (about 3 minutes, sample data)
 
