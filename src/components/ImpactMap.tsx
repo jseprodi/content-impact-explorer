@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { describeFields, formatDate, humanize } from "../lib/format.ts";
 import { type Impact, type ImpactNode, latestChange } from "../lib/impact.ts";
+import { getEditUrl } from "../lib/links.ts";
+import type { Snapshot } from "../lib/types.ts";
 
 const CARD_WIDTH = 222;
 const CARD_HEIGHT = 80;
+const LINK_HEIGHT = 26;
 const ROW_GAP = 10;
 const COLUMN_GAP = 62;
 const HEADER_HEIGHT = 44;
@@ -12,7 +15,9 @@ const MAX_PER_COLUMN = 10;
 type Placed = { readonly node: ImpactNode; readonly x: number; readonly y: number };
 
 type Props = {
+  readonly snapshot: Snapshot;
   readonly impact: Impact;
+  readonly language: string | null;
   readonly collection: string | null;
   readonly onSelect: (codename: string) => void;
 };
@@ -34,7 +39,7 @@ const getPath = (impact: Impact, codename: string | null): ReadonlySet<string> =
   return path;
 };
 
-export const ImpactMap = ({ impact, collection, onSelect }: Props) => {
+export const ImpactMap = ({ snapshot, impact, language, collection, onSelect }: Props) => {
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
   const [hovered, setHovered] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -63,7 +68,9 @@ export const ImpactMap = ({ impact, collection, onSelect }: Props) => {
   const rowCounts = shown.map(
     (column, depth) => column.length + (column.length < (columns[depth]?.length ?? 0) ? 1 : 0),
   );
-  const step = CARD_HEIGHT + ROW_GAP;
+  // Sample items have no page in Kontent.ai, so their cards have no link.
+  const cardHeight = CARD_HEIGHT + (snapshot.environmentId ? LINK_HEIGHT : 0);
+  const step = cardHeight + ROW_GAP;
   const bodyHeight = Math.max(...rowCounts) * step;
   const columnTop = (depth: number) =>
     HEADER_HEIGHT + (bodyHeight - (rowCounts[depth] ?? 0) * step) / 2;
@@ -89,8 +96,8 @@ export const ImpactMap = ({ impact, collection, onSelect }: Props) => {
         return [];
       }
       const startX = to.x + CARD_WIDTH;
-      const startY = to.y + CARD_HEIGHT / 2;
-      const endY = y + CARD_HEIGHT / 2;
+      const startY = to.y + cardHeight / 2;
+      const endY = y + cardHeight / 2;
       const middle = (startX + x) / 2;
       const isActive = path.has(node.item.codename) && path.has(target);
       return [
@@ -107,7 +114,7 @@ export const ImpactMap = ({ impact, collection, onSelect }: Props) => {
   // biome-ignore lint/correctness/useExhaustiveDependencies: recentre only when another item is chosen
   useEffect(() => {
     const area = scrollRef.current;
-    area?.scrollTo({ left: 0, top: rootY + CARD_HEIGHT / 2 - area.clientHeight / 2 });
+    area?.scrollTo({ left: 0, top: rootY + cardHeight / 2 - area.clientHeight / 2 });
   }, [rootCodename]);
 
   return (
@@ -133,35 +140,53 @@ export const ImpactMap = ({ impact, collection, onSelect }: Props) => {
         </div>
         {[...placed.values()].map(({ node, x, y }) => {
           const { item, depth } = node;
+          // Without a language filter, open a language in which the item really is part of this map.
+          const editUrl = getEditUrl(snapshot, item, language ?? node.via[0]?.language ?? null);
           const isDimmed =
             path.size > 0
               ? !path.has(item.codename)
               : depth > 0 && collection !== null && item.collection !== collection;
           return (
-            <button
-              type="button"
+            // biome-ignore lint/a11y/noStaticElementInteractions: hovering only highlights the path; the button and link do the work
+            <div
               key={item.codename}
               className={`ie-card${depth === 0 ? " root" : ""}${isDimmed ? " dimmed" : ""}`}
-              style={{ left: x, top: y, width: CARD_WIDTH, height: CARD_HEIGHT }}
-              title={depth === 0 ? item.name : `${item.name}\nSee what uses this item`}
-              onClick={() => onSelect(item.codename)}
+              style={{ left: x, top: y, width: CARD_WIDTH, height: cardHeight }}
               onMouseEnter={() => setHovered(depth === 0 ? null : item.codename)}
               onMouseLeave={() => setHovered(null)}
               onFocus={() => setHovered(depth === 0 ? null : item.codename)}
               onBlur={() => setHovered(null)}
             >
-              <span className="ie-card-name">{item.name}</span>
-              <span className="ie-card-meta">
-                {humanize(item.type)} · {humanize(item.collection)}
-              </span>
-              <span className="ie-card-meta">
-                {depth === 0
-                  ? `Changed ${formatDate(latestChange(item))}`
-                  : node.via.some((reference) => reference.field !== null)
-                    ? `In: ${describeFields(node)}`
-                    : describeFields(node)}
-              </span>
-            </button>
+              <button
+                type="button"
+                className="ie-card-main"
+                title={depth === 0 ? item.name : `${item.name}\nSee what uses this item`}
+                onClick={() => onSelect(item.codename)}
+              >
+                <span className="ie-card-name">{item.name}</span>
+                <span className="ie-card-meta">
+                  {humanize(item.type)} · {humanize(item.collection)}
+                </span>
+                <span className="ie-card-meta">
+                  {depth === 0
+                    ? `Changed ${formatDate(latestChange(item))}`
+                    : node.via.some((reference) => reference.field !== null)
+                      ? `In: ${describeFields(node)}`
+                      : describeFields(node)}
+                </span>
+              </button>
+              {editUrl !== null && (
+                <a
+                  className="ie-card-link"
+                  href={editUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Open ${item.name} in Kontent.ai`}
+                >
+                  Open in Kontent.ai
+                </a>
+              )}
+            </div>
           );
         })}
         {shown.map((column, depth) => {

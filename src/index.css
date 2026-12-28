@@ -292,19 +292,39 @@ ul {
   position: absolute;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   overflow: hidden;
-  gap: 3px;
-  padding: 8px 12px;
   border: 1px solid #cfcfcf;
   border-radius: 10px;
   background: #fff;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
   transition:
     opacity 120ms,
     border-color 120ms;
+}
+.ie-card-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-height: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ie-card-link {
+  align-self: flex-start;
+  padding: 2px 12px 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.ie-card-main:focus-visible,
+.ie-card-link:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: -3px;
 }
 .ie-card:hover {
   border-color: var(--purple);
@@ -312,6 +332,8 @@ ul {
 .ie-card.root {
   border: 2px solid var(--purple);
   background: var(--ie-soft);
+}
+.ie-card.root .ie-card-main {
   cursor: default;
 }
 .ie-card.dimmed {

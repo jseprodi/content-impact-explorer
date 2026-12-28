@@ -5,6 +5,7 @@
 A proof of concept custom app for Kontent.ai. It answers two questions:
 
 - **Impact map:** if this item changes, what else is affected, directly and further up the chain?
+  Each card links to the item in Kontent.ai, except in the sample data.
 - **Cleanup:** which published items does no other published item use?
 
 The app only reads published content. It has no server code, uses no API keys and never changes content.

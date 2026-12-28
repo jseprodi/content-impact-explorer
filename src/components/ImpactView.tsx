@@ -103,7 +103,9 @@ export const ImpactView = ({ snapshot, index, selected, onSelect }: Props) => {
           </div>
           <ImpactMap
             key={impact.root.codename}
+            snapshot={snapshot}
             impact={impact}
+            language={language || null}
             collection={activeCollection || null}
             onSelect={onSelect}
           />
