@@ -34,6 +34,10 @@ Other commands: `pnpm dev` (development server over HTTPS with a self-signed cer
 
 No parameters are needed. The app gets the environment ID from Kontent.ai.
 
+## Updates
+
+Netlify builds and publishes every push to `main` at https://content-impact-explorer.netlify.app. Use a branch for changes that aren't ready to go live.
+
 ## Demo script (about 3 minutes, sample data)
 
 1. "Legal needs to change the investment risk disclaimer. Where is it used?" The map opens on it: 8 items use it directly, and it reaches 17 across 4 collections.
