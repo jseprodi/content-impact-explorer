@@ -7,7 +7,7 @@ import { sampleSnapshot } from "./data/sample.ts";
 import { loadSnapshot, saveSnapshot } from "./lib/cache.ts";
 import { formatAge, getItemNameFromTitle, isOldScan, plural } from "./lib/format.ts";
 import { buildIndex, countDirectUsers, type ProjectIndex } from "./lib/impact.ts";
-import { type ScanProgress, scanEnvironment } from "./lib/scan.ts";
+import { isKeyProblem, type ScanProgress, scanEnvironment } from "./lib/scan.ts";
 import type { Snapshot } from "./lib/types.ts";
 
 type View = "impact" | "cleanup";
@@ -45,9 +45,12 @@ const App = () => {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [progress, setProgress] = useState<ScanProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [needsKey, setNeedsKey] = useState(false);
   const [view, setView] = useState<View>("impact");
   const [history, setHistory] = useState<ReadonlyArray<string>>([]);
   const scanRef = useRef<AbortController | null>(null);
+  // Kept in memory only, so closing or reloading the app forgets it. Never save or log it.
+  const apiKeyRef = useRef<{ readonly environmentId: string; readonly value: string } | null>(null);
 
   const index = useMemo(() => (snapshot ? buildIndex(snapshot) : null), [snapshot]);
   const hostItemName =
@@ -73,24 +76,29 @@ const App = () => {
     setSnapshot(next);
     setHistory([]);
     setError(null);
+    setNeedsKey(false);
   };
 
   const scan = async (id: string) => {
+    const apiKey = apiKeyRef.current?.environmentId === id ? apiKeyRef.current.value : null;
     scanRef.current?.abort();
     const controller = new AbortController();
     scanRef.current = controller;
     setError(null);
+    setNeedsKey(false);
     setProgress({ stage: "reading", done: 0, total: null });
     try {
       const result = await scanEnvironment(id, {
+        apiKey,
         signal: controller.signal,
         onProgress: setProgress,
       });
-      saveSnapshot(result);
+      saveSnapshot(result, apiKey !== null);
       show(result);
     } catch (reason) {
       if (!controller.signal.aborted) {
         console.error(reason);
+        setNeedsKey(isKeyProblem(reason));
         setError(
           reason instanceof Error && reason.name === "ScanError"
             ? reason.message
@@ -115,7 +123,11 @@ const App = () => {
         environmentId={environmentId}
         progress={progress}
         error={error}
-        onScan={(id) => void scan(id)}
+        needsKey={needsKey}
+        onScan={(id, apiKey) => {
+          apiKeyRef.current = apiKey ? { environmentId: id, value: apiKey } : null;
+          void scan(id);
+        }}
         onCancel={() => scanRef.current?.abort()}
         onSample={() => show(sampleSnapshot)}
       />
@@ -163,6 +175,7 @@ const App = () => {
               scanRef.current?.abort();
               setSnapshot(null);
               setError(null);
+              setNeedsKey(false);
             }}
           >
             Change source
@@ -171,7 +184,12 @@ const App = () => {
       </header>
       {error !== null && (
         <p className="section info red ie-notice" role="alert">
-          {error} You're still seeing the previous scan.
+          {error} You're still seeing the previous scan.{" "}
+          {needsKey ? (
+            <button type="button" className="ie-text-button" onClick={() => setSnapshot(null)}>
+              Enter an API key
+            </button>
+          ) : null}
         </p>
       )}
       {error === null && scannedId !== null && isOldScan(snapshot.scannedAt) && (

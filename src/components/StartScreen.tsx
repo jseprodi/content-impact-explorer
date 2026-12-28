@@ -1,5 +1,5 @@
-import { useState } from "react";
-import type { ScanProgress } from "../lib/scan.ts";
+import { useEffect, useState } from "react";
+import { isPossibleApiKey, type ScanProgress } from "../lib/scan.ts";
 
 const environmentIdPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -8,7 +8,9 @@ type Props = {
   readonly environmentId: string | null;
   readonly progress: ScanProgress | null;
   readonly error: string | null;
-  readonly onScan: (environmentId: string) => void;
+  /** Set after the environment refused a scan because the key is missing or wrong. */
+  readonly needsKey: boolean;
+  readonly onScan: (environmentId: string, apiKey: string | null) => void;
   readonly onCancel: () => void;
   readonly onSample: () => void;
 };
@@ -19,16 +21,28 @@ const describeProgress = ({ stage, done, total }: ScanProgress): string =>
     : `Checking what uses each item: ${done} of ${total}`;
 
 export const StartScreen = (props: Props) => {
-  const { environmentId, progress, error, onScan, onCancel, onSample } = props;
+  const { environmentId, progress, error, needsKey, onScan, onCancel, onSample } = props;
   const [typedId, setTypedId] = useState("");
   const [showInvalid, setShowInvalid] = useState(false);
+  const [usesKey, setUsesKey] = useState(needsKey);
+  const [typedKey, setTypedKey] = useState("");
+  const [showInvalidKey, setShowInvalidKey] = useState(false);
+
+  useEffect(() => {
+    if (needsKey) {
+      setUsesKey(true);
+    }
+  }, [needsKey]);
 
   const submit = () => {
     const id = environmentId ?? typedId.trim();
     const isValid = environmentIdPattern.test(id);
+    const apiKey = usesKey ? typedKey.trim() : null;
+    const isKeyValid = apiKey === null || isPossibleApiKey(apiKey);
     setShowInvalid(!isValid);
-    if (isValid) {
-      onScan(id);
+    setShowInvalidKey(!isKeyValid);
+    if (isValid && isKeyValid) {
+      onScan(id, apiKey);
     }
   };
 
@@ -79,6 +93,47 @@ export const StartScreen = (props: Props) => {
               </span>
             </div>
           )}
+          <label className="ie-check">
+            <input
+              type="checkbox"
+              checked={usesKey}
+              onChange={(event) => {
+                setUsesKey(event.target.checked);
+                setTypedKey("");
+                setShowInvalidKey(false);
+              }}
+            />
+            This environment uses secure access
+          </label>
+          {usesKey ? (
+            <div>
+              <label className="input-label" htmlFor="api-key">
+                Delivery API key
+              </label>
+              <input
+                id="api-key"
+                className="input"
+                type="password"
+                autoComplete="off"
+                spellCheck={false}
+                value={typedKey}
+                aria-invalid={showInvalidKey}
+                aria-describedby="api-key-caption"
+                onChange={(event) => {
+                  setTypedKey(event.target.value);
+                  setShowInvalidKey(false);
+                }}
+              />
+              <span
+                id="api-key-caption"
+                className={showInvalidKey ? "input-caption invalid" : "input-caption"}
+              >
+                {showInvalidKey
+                  ? "Paste the whole key, without spaces or line breaks."
+                  : "Use a key with only the secure access permission. The app sends it only to Kontent.ai and forgets it when you close or reload the app."}
+              </span>
+            </div>
+          ) : null}
           {error !== null && (
             <p className="input-caption invalid" role="alert">
               {error}

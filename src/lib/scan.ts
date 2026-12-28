@@ -15,6 +15,8 @@ export type ScanProgress = {
 };
 
 type ScanOptions = {
+  /** Only environments with secure access need one. It is sent to the Delivery API and nowhere else. */
+  readonly apiKey?: string | null;
   readonly onProgress?: (progress: ScanProgress) => void;
   readonly signal?: AbortSignal;
   readonly fetchFn?: typeof fetch;
@@ -59,11 +61,20 @@ export class ScanError extends Error {
   }
 }
 
-const describeFailure = (status: number): string => {
+/** True when the environment refused the scan because the key is missing or wrong. */
+export const isKeyProblem = (reason: unknown): boolean =>
+  reason instanceof ScanError && (reason.status === 401 || reason.status === 403);
+
+/** Keys are plain visible characters. Anything else would make the browser reject the request. */
+export const isPossibleApiKey = (apiKey: string): boolean => /^[!-~]+$/.test(apiKey);
+
+const describeFailure = (status: number, hasKey: boolean): string => {
   switch (status) {
     case 401:
     case 403:
-      return "This environment has secure access turned on, so its published content can't be read without an API key. This version of the app doesn't use keys.";
+      return hasKey
+        ? "Kontent.ai didn't accept this API key. Check that it is a Delivery API key with the secure access permission, that it covers this environment and that it hasn't expired."
+        : "This environment has secure access turned on. Enter a Delivery API key to read its published content.";
     case 404:
       return "No environment with this ID was found. Copy the ID from Environment settings > General.";
     case 429:
@@ -101,7 +112,9 @@ const createClient = (environmentId: string, options: ScanOptions) => {
       options.signal?.throwIfAborted();
       await waitForSlot();
       const response = await fetchFn(`${DELIVERY_URL}/${environmentId}${path}`, {
-        headers,
+        headers: options.apiKey
+          ? { ...headers, Authorization: `Bearer ${options.apiKey}` }
+          : headers,
         signal: options.signal,
       });
       if (response.ok) {
@@ -112,7 +125,10 @@ const createClient = (environmentId: string, options: ScanOptions) => {
       }
       const canRetry = response.status === 429 || response.status >= 500;
       if (!canRetry || attempt >= MAX_ATTEMPTS) {
-        throw new ScanError(response.status, describeFailure(response.status));
+        throw new ScanError(
+          response.status,
+          describeFailure(response.status, Boolean(options.apiKey)),
+        );
       }
       const retryAfter = Number(response.headers.get("Retry-After"));
       await wait(retryAfter > 0 ? retryAfter * 1000 : 500 * 2 ** attempt);

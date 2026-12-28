@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ScanError, scanEnvironment } from "./scan.ts";
+import { isKeyProblem, isPossibleApiKey, ScanError, scanEnvironment } from "./scan.ts";
 
 const system = (codename: string, language = "en", extra = {}) => ({
   id: `id-${codename}`,
@@ -18,8 +18,13 @@ const json = (body: unknown, headers = {}, status = 200) =>
 const page = (items: unknown[], modular_content = {}, next_page = "") =>
   json({ items, modular_content, pagination: { next_page } });
 
-const run = async (handler: (url: URL, init: RequestInit) => Response, waits: number[] = []) =>
+const run = async (
+  handler: (url: URL, init: RequestInit) => Response,
+  waits: number[] = [],
+  apiKey: string | null = null,
+) =>
   await scanEnvironment("env", {
+    apiKey,
     fetchFn: async (input, init) =>
       await Promise.resolve(handler(new URL(String(input)), init ?? {})),
     wait: async (ms) => {
@@ -174,6 +179,49 @@ describe("scanEnvironment", () => {
       return page([{ system: system("a"), elements: {} }]);
     });
     await expect(scan).rejects.toBeInstanceOf(ScanError);
+  });
+
+  it("sends the API key with every request, only to the Delivery API, and keeps it out of the result", async () => {
+    const calls: Array<{ origin: string; url: string; authorization: string | null }> = [];
+    const handler = (url: URL, init: RequestInit) => {
+      const authorization = new Headers(init.headers).get("Authorization");
+      calls.push({ origin: url.origin, url: url.href, authorization });
+      if (url.pathname.endsWith("/languages")) {
+        return languages("en");
+      }
+      return url.pathname.endsWith("/used-in")
+        ? json({ items: [] })
+        : page([{ system: system("a"), elements: {} }]);
+    };
+    const snapshot = await run(handler, [], "secret-key");
+    expect(calls.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(calls.map((call) => call.origin))).toEqual(
+      new Set(["https://deliver.kontent.ai"]),
+    );
+    expect(new Set(calls.map((call) => call.authorization))).toEqual(
+      new Set(["Bearer secret-key"]),
+    );
+    expect(calls.some((call) => call.url.includes("secret-key"))).toBe(false);
+    expect(JSON.stringify(snapshot)).not.toContain("secret-key");
+
+    calls.length = 0;
+    await run(handler);
+    expect(new Set(calls.map((call) => call.authorization))).toEqual(new Set([null]));
+  });
+
+  it("says when a key is refused, without repeating it", async () => {
+    const reason: unknown = await run(() => json({}, {}, 401), [], "secret-key").catch(
+      (thrown: unknown) => thrown,
+    );
+    expect(isKeyProblem(reason)).toBe(true);
+    expect(String(reason)).toContain("didn't accept this API key");
+    expect(String(reason)).not.toContain("secret-key");
+    expect(isKeyProblem(new ScanError(404, ""))).toBe(false);
+  });
+
+  it("rejects text that can't be a key", () => {
+    expect(isPossibleApiKey("abc.DEF-123_x")).toBe(true);
+    expect(["", "two words", "line\nbreak", "kľúč"].some(isPossibleApiKey)).toBe(false);
   });
 
   it("explains secure access", async () => {
