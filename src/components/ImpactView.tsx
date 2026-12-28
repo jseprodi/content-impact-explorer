@@ -81,6 +81,15 @@ export const ImpactView = ({ snapshot, index, selected, onSelect }: Props) => {
                   Used directly by <strong>{plural(impact.directCount, "item")}</strong>, reaching{" "}
                   <strong>{impact.totalCount}</strong> in total across{" "}
                   <strong>{plural(impact.collections.length, "collection")}</strong>
+                  {impact.ownUrlCount > 0 && (
+                    <>
+                      , including{" "}
+                      <strong>
+                        {impact.ownUrlCount} with {impact.ownUrlCount === 1 ? "its" : "their"} own
+                        URL
+                      </strong>
+                    </>
+                  )}
                 </>
               )}
             </p>

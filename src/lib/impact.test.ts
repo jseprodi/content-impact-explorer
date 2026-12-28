@@ -55,6 +55,12 @@ describe("getImpact", () => {
     expect(getImpact(index, "a", "es")?.nodes.map((n) => n.item.codename)).toEqual(["a", "c"]);
   });
 
+  it("counts affected items with their own URL, but not the chosen item", () => {
+    const base = snapshot("abc", "ba cb");
+    const items = base.items.map((item) => ({ ...item, hasUrl: item.codename !== "b" }));
+    expect(getImpact(buildIndex({ ...base, items }), "a")?.ownUrlCount).toBe(1);
+  });
+
   it("returns null for an unknown item", () => {
     expect(getImpact(buildIndex(snapshot("a", "")), "z")).toBeNull();
   });

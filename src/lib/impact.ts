@@ -13,6 +13,8 @@ export type Impact = {
   readonly nodes: ReadonlyArray<ImpactNode>;
   readonly directCount: number;
   readonly totalCount: number;
+  /** Affected items with a URL slug, which are probably pages of their own. */
+  readonly ownUrlCount: number;
   readonly collections: ReadonlyArray<string>;
 };
 
@@ -97,6 +99,7 @@ export const getImpact = (
     nodes,
     directCount: affected.filter((node) => node.depth === 1).length,
     totalCount: affected.length,
+    ownUrlCount: affected.filter((node) => node.item.hasUrl).length,
     collections: [...new Set(affected.map((node) => node.item.collection))].sort((a, b) =>
       a.localeCompare(b),
     ),

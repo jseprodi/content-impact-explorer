@@ -41,7 +41,7 @@ Netlify tests, builds and publishes every push to `main` at https://content-impa
 
 ## Demo script (about 3 minutes, sample data)
 
-1. "Legal needs to change the investment risk disclaimer. Where is it used?" The map opens on it: 8 items use it directly, and it reaches 17 across 4 collections.
+1. "Legal needs to change the investment risk disclaimer. Where is it used?" The map opens on it: 8 items use it directly, and it reaches 17 across 4 collections, 14 of them with their own URL.
 2. Point at **Home** in the last column. The highlighted path shows how a legal notice reaches the home page.
 3. Filter **Collection** to Wealth and export the list as a review checklist.
 4. Open **Cleanup**: 11 old items that nothing uses, such as a 2021 cookie notice.
