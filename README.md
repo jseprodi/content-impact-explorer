@@ -1,5 +1,7 @@
 # Content impact explorer
 
+> Unofficial proof of concept. It is not a supported Kontent.ai product.
+
 A proof of concept custom app for Kontent.ai. It answers two questions:
 
 - **Impact map:** if this item changes, what else is affected, directly and further up the chain?
