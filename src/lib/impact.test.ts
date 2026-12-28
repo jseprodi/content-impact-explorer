@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sampleSnapshot } from "../data/sample.ts";
-import { formatAge, isOldScan, toCsv } from "./format.ts";
+import { formatAge, getItemNameFromTitle, isOldScan, toCsv } from "./format.ts";
 import {
   buildIndex,
   buildTree,
@@ -89,6 +89,14 @@ describe("buildTree", () => {
       const impact = getImpact(index, codename);
       expect(impact && count(buildTree(impact))).toBe(impact?.totalCount);
     }
+  });
+});
+
+describe("getItemNameFromTitle", () => {
+  it("reads the item name and ignores other titles", () => {
+    expect(getItemNameFromTitle("The Midnight Echoes | Kontent.ai")).toBe("The Midnight Echoes");
+    expect(getItemNameFromTitle("A | B | Kontent.ai")).toBe("A | B");
+    expect(getItemNameFromTitle("Kontent.ai")).toBeNull();
   });
 });
 

@@ -5,7 +5,7 @@ import { StartScreen } from "./components/StartScreen.tsx";
 import { type Host, useHost } from "./contexts/HostContext.ts";
 import { sampleSnapshot } from "./data/sample.ts";
 import { loadSnapshot, saveSnapshot } from "./lib/cache.ts";
-import { formatAge, isOldScan, plural } from "./lib/format.ts";
+import { formatAge, getItemNameFromTitle, isOldScan, plural } from "./lib/format.ts";
 import { buildIndex, countDirectUsers, type ProjectIndex } from "./lib/impact.ts";
 import { type ScanProgress, scanEnvironment } from "./lib/scan.ts";
 import type { Snapshot } from "./lib/types.ts";
@@ -50,6 +50,10 @@ const App = () => {
   const scanRef = useRef<AbortController | null>(null);
 
   const index = useMemo(() => (snapshot ? buildIndex(snapshot) : null), [snapshot]);
+  const hostItemName =
+    host.mode === "kontent" && host.context.currentPage === "itemEditor"
+      ? getItemNameFromTitle(host.context.pageTitle)
+      : null;
   const hostItem = snapshot?.items.find((item) => item.id === hostItemId) ?? null;
   const selected =
     history.at(-1) ?? hostItem?.codename ?? (index && !hostItemId ? findMostUsed(index) : null);
@@ -185,12 +189,18 @@ const App = () => {
           </button>
         </div>
       )}
-      {hostItemId && !hostItem && snapshot.source === "live" && (
-        <p className="section info blue ie-notice">
-          The item you have open wasn't in this scan. It may not be published yet, or it was
-          published after the scan.
-        </p>
-      )}
+      {/* Only while the app is on the open item: it says nothing about items chosen in the app. */}
+      {view === "impact" &&
+        history.length === 0 &&
+        hostItemId &&
+        !hostItem &&
+        snapshot.source === "live" && (
+          <p className="section info blue ie-notice">
+            {hostItemName ? `"${hostItemName}"` : "The item you have open"} isn't in this scan,
+            probably because it isn't published. If you published it after the scan, scan again. You
+            can also choose another item below.
+          </p>
+        )}
       {view === "impact" ? (
         <>
           {history.length > 0 && (

@@ -19,6 +19,10 @@ export const formatDate = (iso: string): string =>
         timeZone: "UTC",
       });
 
+/** The editor's page title is "Item name | Kontent.ai", or just "Kontent.ai" while it loads. */
+export const getItemNameFromTitle = (pageTitle: string): string | null =>
+  pageTitle.match(/^(.+) \| Kontent\.ai$/)?.[1] ?? null;
+
 /** Content has probably changed since a scan that is at least a day old. */
 export const isOldScan = (scannedAt: string, now: Date = new Date()): boolean =>
   now.getTime() - new Date(scannedAt).getTime() >= 86_400_000;
