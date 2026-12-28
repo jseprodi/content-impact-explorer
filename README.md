@@ -32,15 +32,6 @@ The host only serves the app's files. The scan runs in your browser, which reads
 
 The hosted app updates automatically when a new version is released here. There is no uptime guarantee. If you need control over versions or availability, [host your own copy](#host-your-own-copy-optional).
 
-## Demo script (about 3 minutes, sample data)
-
-1. "Legal needs to change the investment risk disclaimer. Where is it used?" The map opens on it: 8 items use it directly, and it reaches 17 across 4 collections, 14 of them with their own URL.
-2. Point at **Home** in the last column. The highlighted path shows how a legal notice reaches the home page.
-3. Filter **Collection** to Wealth and export the list as a review checklist.
-4. Open **Cleanup**: 11 old items that nothing uses, such as a 2021 cookie notice.
-
-Say that the sample data is fictional.
-
 ## How the scan works
 
 1. It reads every published item in each language from the Delivery API. This gives the field that holds each reference, including references inside rich text components.
