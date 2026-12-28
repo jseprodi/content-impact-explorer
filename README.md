@@ -10,34 +10,27 @@ A proof of concept custom app for Kontent.ai. It answers two questions:
 
 The app only reads published content. It has no server code, uses no API keys and never changes content.
 
-## Run it
-
-Requires Node.js 22 and pnpm.
-
-```
-pnpm install
-pnpm build
-pnpm preview
-```
-
-Open the address that `pnpm preview` prints. Choose **Use sample data** for a fictional bank project, or enter an environment ID to scan its published content.
-
-Other commands: `pnpm dev` (development server over HTTPS with a self-signed certificate), `pnpm test`, `pnpm biome:check`, `pnpm lint`.
-
 ## Add it to Kontent.ai
 
-1. Run `pnpm build` and host the `dist` folder on any static host over HTTPS.
-2. If the host sends `X-Frame-Options` or `Content-Security-Policy` headers, allow `https://app.kontent.ai` to frame the app.
-3. In Kontent.ai, go to **Environment settings > Custom apps** and add an app with the hosted URL.
-4. Choose a display mode:
+The app is already hosted, so there is nothing to install or deploy.
+
+1. In Kontent.ai, go to **Environment settings > Custom apps** and add an app with this URL: `https://content-impact-explorer.netlify.app`
+2. Choose a display mode:
    - **Full screen** for the whole-project view.
-   - **Dialog** to open the map on the item being edited, or on the one item selected in the content list. Kontent.ai opens it at 30% of the window width, bottom right. The app keeps that size, because the dialog is not moved when an app widens it and would run off the screen.
+   - **Dialog** to open the app on the item being edited, or on the one item selected in the content list. Kontent.ai opens it at 30% of the window width, bottom right. The app keeps that size, because the dialog is not moved when an app widens it and would run off the screen.
+3. Open the app and choose **Scan published content**.
 
-No parameters are needed. The app gets the environment ID from Kontent.ai.
+No parameters or API keys are needed. The app gets the environment ID from Kontent.ai.
 
-## Updates
+## Try it without Kontent.ai
 
-Netlify tests, builds and publishes every push to `main` at https://content-impact-explorer.netlify.app. A failed test stops the update. Use a branch for changes that aren't ready to go live.
+Open https://content-impact-explorer.netlify.app in a browser. Choose **Use sample data** for a fictional bank project, or enter an environment ID to scan its published content.
+
+## What the hosted app does with your content
+
+The host only serves the app's files. The scan runs in your browser, which reads published content directly from the Kontent.ai Delivery API and keeps the result in browser storage. The app doesn't send your content to the host.
+
+The hosted app updates automatically when a new version is released here. There is no uptime guarantee. If you need control over versions or availability, [host your own copy](#host-your-own-copy-optional).
 
 ## Demo script (about 3 minutes, sample data)
 
@@ -62,6 +55,28 @@ A scan takes roughly one request per published item, paced at no more than 25 pe
 - **Unused doesn't mean safe to delete.** A website or app can request an item directly. Items with a filled-in URL slug are hidden from Cleanup by default for this reason.
 - **Assets aren't covered.**
 - **Results are per browser.** They aren't shared between users.
+
+## Development
+
+Requires Node.js 22 and pnpm.
+
+```
+pnpm install
+pnpm build
+pnpm preview
+```
+
+Open the address that `pnpm preview` prints.
+
+Other commands: `pnpm dev` (development server over HTTPS with a self-signed certificate), `pnpm test`, `pnpm biome:check`, `pnpm lint`.
+
+Netlify tests, builds and publishes every push to `main` to the hosted app, so **a push changes the app for everyone who uses it**. A failed test stops the update. Use a branch for changes that aren't ready to go live.
+
+### Host your own copy (optional)
+
+1. Run `pnpm build` and host the `dist` folder on any static host over HTTPS.
+2. If the host sends `X-Frame-Options` or `Content-Security-Policy` headers, allow `https://app.kontent.ai` to frame the app.
+3. Use your own URL when you add the custom app.
 
 ## Built with
 
