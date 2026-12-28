@@ -1,0 +1,491 @@
+/* Controls come from @kontent-ai/stylekit. This file adds the layout and the map. */
+:root {
+  --ie-line: #dcdcdc;
+  --ie-soft: #f6f5ff;
+  --ie-muted: #5c5c5c;
+  color: #151515;
+  background: #fff;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+body,
+button,
+input {
+  font-family: var(--kontent-font-family, sans-serif);
+}
+body {
+  font-size: 14px;
+  line-height: 1.45;
+}
+h1 {
+  font-size: 18px;
+  font-weight: 700;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+a {
+  color: var(--purple);
+}
+ul {
+  list-style: none;
+}
+:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+.button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ie-hint {
+  color: var(--ie-muted);
+  font-size: 13px;
+}
+.ie-count {
+  display: inline-block;
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 12px;
+  background: #ececec;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.ie-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.ie-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--ie-line);
+}
+.ie-tabs {
+  display: flex;
+  gap: 4px;
+}
+.ie-tabs button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ie-tabs button:hover {
+  background: #f3f3f3;
+}
+.ie-tabs button[aria-selected="true"] {
+  background: var(--ie-soft);
+  color: var(--purple);
+}
+.ie-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-left: auto;
+}
+.ie-notice {
+  margin: 12px 24px 0;
+  padding: 10px 16px;
+}
+.ie-back {
+  align-self: flex-start;
+  margin: 10px 24px 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--purple);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ie-impact {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.ie-picker {
+  display: flex;
+  flex: 0 0 290px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 12px 0 24px;
+  border-right: 1px solid var(--ie-line);
+}
+.ie-picker .input {
+  width: 100%;
+}
+.ie-picker .input-label {
+  margin-bottom: 0;
+}
+.ie-picker-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -4px;
+  padding: 0 4px 16px;
+  overflow-y: auto;
+}
+.ie-picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.ie-picker-item:hover {
+  background: #f3f3f3;
+}
+.ie-picker-item[aria-current="true"] {
+  background: var(--ie-soft);
+}
+.ie-picker-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ie-picker-text .ie-hint {
+  overflow-wrap: anywhere;
+}
+.ie-picker-name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.ie-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.ie-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 32px;
+  padding: 20px 24px 12px;
+}
+.ie-reach {
+  font-size: 15px;
+}
+.ie-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 0 24px 16px;
+}
+.ie-toolbar > .button {
+  margin-left: auto;
+}
+.ie-dropdown {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ie-dropdown-label {
+  font-weight: 600;
+}
+.ie-dropdown-control {
+  position: relative;
+  width: 190px;
+}
+.ie-dropdown-control .options {
+  position: absolute;
+  z-index: 5;
+  width: 100%;
+  background: #fff;
+}
+.ie-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.ie-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--purple);
+}
+.ie-empty {
+  padding: 48px 24px;
+}
+
+.ie-map {
+  flex: 1;
+  min-height: 0;
+  padding: 0 24px 24px;
+  overflow: auto;
+  border-top: 1px solid var(--ie-line);
+  background: #fafafa;
+}
+.ie-map-canvas {
+  position: relative;
+  min-width: min-content;
+}
+.ie-map svg {
+  position: absolute;
+  inset: 0;
+}
+.ie-edge {
+  fill: none;
+  stroke: #bdbdbd;
+  stroke-width: 1.5;
+}
+.ie-edge.faded {
+  stroke: #e4e4e4;
+}
+.ie-edge.active {
+  stroke: var(--purple);
+  stroke-width: 2.5;
+}
+.ie-column-titles {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: #fafafa;
+}
+.ie-column-title {
+  position: absolute;
+  top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ie-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ie-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  gap: 3px;
+  padding: 8px 12px;
+  border: 1px solid #cfcfcf;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    opacity 120ms,
+    border-color 120ms;
+}
+.ie-card:hover {
+  border-color: var(--purple);
+}
+.ie-card.root {
+  border: 2px solid var(--purple);
+  background: var(--ie-soft);
+  cursor: default;
+}
+.ie-card.dimmed {
+  opacity: 0.38;
+}
+.ie-card-name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ie-card-meta {
+  overflow: hidden;
+  color: var(--ie-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ie-more {
+  position: absolute;
+}
+
+.ie-cleanup {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.ie-cleanup .ie-hint {
+  max-width: 72ch;
+  margin-top: 4px;
+}
+.ie-table-wrap {
+  padding: 0 24px 32px;
+  overflow-x: auto;
+}
+.ie-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ie-table th,
+.ie-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #ececec;
+  text-align: left;
+}
+.ie-table thead th {
+  color: var(--ie-muted);
+  font-size: 13px;
+}
+.ie-table .ie-group th {
+  padding-top: 22px;
+  font-size: 15px;
+}
+.ie-table td:first-child {
+  font-weight: 600;
+}
+.ie-codename {
+  margin-left: 10px;
+  font-weight: 400;
+}
+.ie-badge {
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--ie-soft);
+  color: var(--purple);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ie-start {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 12vh 24px 48px;
+}
+.ie-start h1 {
+  margin-bottom: 8px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+.ie-start-box {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 28px;
+}
+.ie-start-box .input {
+  width: 100%;
+}
+.ie-start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ie-start progress {
+  width: 100%;
+  accent-color: var(--purple);
+}
+
+@media (max-width: 760px) {
+  .ie-app {
+    height: auto;
+    min-height: 100vh;
+  }
+  .ie-impact {
+    flex-direction: column;
+  }
+  .ie-picker {
+    flex: none;
+    padding: 16px 24px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--ie-line);
+  }
+  .ie-picker-list {
+    max-height: 220px;
+  }
+  .ie-picker.closed {
+    padding-bottom: 16px;
+  }
+  .ie-picker.closed :is(.ie-picker-status, .ie-picker-list, .ie-picker-list ~ .ie-hint) {
+    display: none;
+  }
+  .ie-summary {
+    padding-top: 14px;
+    gap: 6px;
+  }
+  .ie-dropdown {
+    flex: 1 1 150px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .ie-dropdown-control {
+    width: 100%;
+  }
+  /* The map comes first; filters and scan controls follow it. */
+  .ie-map {
+    flex: none;
+    height: max(300px, 60vh);
+    border-bottom: 1px solid var(--ie-line);
+  }
+  .ie-toolbar {
+    order: 1;
+    padding-top: 16px;
+  }
+  .ie-header {
+    display: contents;
+  }
+  .ie-header h1 {
+    padding: 12px 24px 0;
+  }
+  /* The dialog's own title bar already shows the app name. */
+  .ie-app.embedded .ie-header h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ie-tabs {
+    padding: 8px 24px;
+    border-bottom: 1px solid var(--ie-line);
+  }
+  .ie-source {
+    order: 1;
+    margin-left: 0;
+    padding: 16px 24px;
+    border-top: 1px solid var(--ie-line);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ie-card {
+    transition: none;
+  }
+}
